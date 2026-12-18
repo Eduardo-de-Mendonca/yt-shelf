@@ -1,1 +1,4 @@
 /target
+/.env
+/rust_test_pensamentos/
+
