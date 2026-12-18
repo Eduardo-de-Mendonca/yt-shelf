@@ -1,4 +1,3 @@
 pub struct Playlist {
-    pub id: String
+    pub id: String,
 }
-
