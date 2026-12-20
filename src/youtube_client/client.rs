@@ -164,9 +164,6 @@ impl YoutubeClient {
         ]);
 
         println!("Authorize read access to your YouTube playlists at:\n{authorization_url}");
-        if let Err(error) = webbrowser::open(authorization_url.as_str()) {
-            eprintln!("Could not open the browser automatically: {error}");
-        }
 
         let (mut socket, _) = timeout(Duration::from_secs(300), listener.accept())
             .await
