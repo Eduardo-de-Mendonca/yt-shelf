@@ -55,12 +55,12 @@ impl YoutubeClient {
 
         loop {
             let mut query = vec![
-                ("part".to_owned(), "id".to_owned()),
-                ("mine".to_owned(), "true".to_owned()),
-                ("maxResults".to_owned(), "50".to_owned()),
+                ("part", "id"),
+                ("mine", "true"),
+                ("maxResults", "50"),
             ];
             if let Some(token) = page_token.as_ref() {
-                query.push(("pageToken".to_owned(), token.clone()));
+                query.push(("pageToken", token));
             }
 
             let response = self
@@ -93,7 +93,7 @@ impl YoutubeClient {
         &self,
         url: &str,
         method: Method,
-        query: Option<&[(String, String)]>,
+        query: Option<&[(&str, &str)]>,
     ) -> ClientResult<Response> {
         let response = self.send_api_request(url, method, query).await?;
         Ok(response.error_for_status()?)
@@ -103,7 +103,7 @@ impl YoutubeClient {
         &self,
         url: &str,
         method: Method,
-        query: Option<&[(String, String)]>,
+        query: Option<&[(&str, &str)]>,
     ) -> ClientResult<Response> {
         let mut request = self
             .http
