@@ -34,59 +34,22 @@ impl YoutubeClient {
     /// Loads OAuth credentials and obtains tokens. On the first run this opens
     /// Google's consent flow; later runs use the saved refresh token.
     pub async fn new() -> ClientResult<Self> {
-        // A missing .env is fine when the variables are already in the process
-        // environment. dotenvy only returns an error when it cannot load it.
-        let env_path = dotenvy::dotenv().unwrap_or_else(|_| PathBuf::from(".env"));
+        dotenvy::dotenv().ok();
 
-        let client_id = env::var("CLIENT_ID").or_else(|_| env::var("GOOGLE_CLIENT_ID"))?;
+        let client_id = env::var("CLIENT_ID").unwrap();
         let client_secret =
-            env::var("CLIENT_SECRET").or_else(|_| env::var("GOOGLE_CLIENT_SECRET"))?;
-        let auth_url = env::var("AUTH_URI").unwrap_or_else(|_| GOOGLE_AUTH_URL.to_owned());
-        let token_url = env::var("TOKEN_URI").unwrap_or_else(|_| GOOGLE_TOKEN_URL.to_owned());
+            env::var("CLIENT_SECRET").unwrap();
+        let auth_url = env::var("AUTH_URI").unwrap();
+        let token_url = env::var("TOKEN_URI").unwrap();
         let http = Client::new();
-
-        // The first run has no refresh token yet, so perform the interactive
-        // authorization-code flow and save the resulting token to .env.
-        let saved_refresh_token = env::var("GOOGLE_REFRESH_TOKEN")
-            .ok()
-            .filter(|token| !token.trim().is_empty());
-        let access_token = match saved_refresh_token {
-            Some(refresh_token) => {
-                let response = http
-                    .post(&token_url)
-                    .form(&[
-                        ("client_id", client_id.as_str()),
-                        ("client_secret", client_secret.as_str()),
-                        ("refresh_token", refresh_token.as_str()),
-                        ("grant_type", "refresh_token"),
-                    ])
-                    .send()
-                    .await?
-                    .error_for_status()?;
-                let tokens: Value = response.json().await?;
-                tokens
-                    .get("access_token")
-                    .and_then(Value::as_str)
-                    .ok_or("Google token response did not contain an access_token")?
-                    .to_owned()
-            }
-            None => {
-                let tokens =
-                    Self::authorize(&http, &client_id, &client_secret, &auth_url, &token_url)
-                        .await?;
-                let refresh_token = tokens
-                    .get("refresh_token")
-                    .and_then(Value::as_str)
-                    .ok_or("Google did not return a refresh_token; revoke this app's access and authorize again")?
-                    .to_owned();
-                Self::save_refresh_token(&env_path, &refresh_token)?;
-                tokens
-                    .get("access_token")
-                    .and_then(Value::as_str)
-                    .ok_or("Google token response did not contain an access_token")?
-                    .to_owned()
-            }
-        };
+        let tokens =
+            Self::authorize(&http, &client_id, &client_secret, &auth_url, &token_url)
+                .await?;
+        let access_token = tokens
+            .get("access_token")
+            .and_then(Value::as_str)
+            .ok_or("Google token response did not contain an access_token")?
+            .to_owned();
 
         Ok(Self { http, access_token })
     }
