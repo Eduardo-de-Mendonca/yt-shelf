@@ -27,10 +27,6 @@ type ClientResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 
 pub struct YoutubeClient {
     http: Client,
-    client_id: String,
-    client_secret: String,
-    token_url: String,
-    refresh_token: String,
     access_token: String,
 }
 
@@ -54,8 +50,26 @@ impl YoutubeClient {
         let saved_refresh_token = env::var("GOOGLE_REFRESH_TOKEN")
             .ok()
             .filter(|token| !token.trim().is_empty());
-        let (refresh_token, access_token) = match saved_refresh_token {
-            Some(token) => (token, String::new()),
+        let access_token = match saved_refresh_token {
+            Some(refresh_token) => {
+                let response = http
+                    .post(&token_url)
+                    .form(&[
+                        ("client_id", client_id.as_str()),
+                        ("client_secret", client_secret.as_str()),
+                        ("refresh_token", refresh_token.as_str()),
+                        ("grant_type", "refresh_token"),
+                    ])
+                    .send()
+                    .await?
+                    .error_for_status()?;
+                let tokens: Value = response.json().await?;
+                tokens
+                    .get("access_token")
+                    .and_then(Value::as_str)
+                    .ok_or("Google token response did not contain an access_token")?
+                    .to_owned()
+            }
             None => {
                 let tokens =
                     Self::authorize(&http, &client_id, &client_secret, &auth_url, &token_url)
@@ -66,32 +80,19 @@ impl YoutubeClient {
                     .ok_or("Google did not return a refresh_token; revoke this app's access and authorize again")?
                     .to_owned();
                 Self::save_refresh_token(&env_path, &refresh_token)?;
-                let access_token = tokens
+                tokens
                     .get("access_token")
                     .and_then(Value::as_str)
                     .ok_or("Google token response did not contain an access_token")?
-                    .to_owned();
-                (refresh_token, access_token)
+                    .to_owned()
             }
         };
 
-        let mut client = Self {
-            http,
-            client_id,
-            client_secret,
-            token_url,
-            refresh_token,
-            access_token,
-        };
-        // If we loaded a saved refresh token, obtain a fresh access token now.
-        if client.access_token.is_empty() {
-            client.refresh_access_token().await?;
-        }
-        Ok(client)
+        Ok(Self { http, access_token })
     }
 
     /// Fetches all playlists belonging to the authenticated YouTube account.
-    pub async fn get_playlists(&mut self) -> ClientResult<Vec<Playlist>> {
+    pub async fn get_playlists(&self) -> ClientResult<Vec<Playlist>> {
         let mut playlists = Vec::new();
         let mut page_token: Option<String> = None;
 
@@ -130,22 +131,14 @@ impl YoutubeClient {
         Ok(playlists)
     }
 
-    /// Sends an authenticated YouTube API request and refreshes the access
-    /// token once if Google reports that it has expired.
+    /// Sends an authenticated YouTube API request.
     async fn request(
-        &mut self,
+        &self,
         url: &str,
         method: Method,
         query: Option<&[(String, String)]>,
     ) -> ClientResult<Response> {
-        let mut response = self.send_api_request(url, method.clone(), query).await?;
-        if response.status() == reqwest::StatusCode::UNAUTHORIZED {
-            // Consume the first response before retrying.
-            let _ = response.bytes().await?;
-            self.refresh_access_token().await?;
-            response = self.send_api_request(url, method, query).await?;
-        }
-
+        let response = self.send_api_request(url, method, query).await?;
         Ok(response.error_for_status()?)
     }
 
@@ -163,35 +156,6 @@ impl YoutubeClient {
             request = request.query(query);
         }
         Ok(request.send().await?)
-    }
-
-    async fn refresh_access_token(&mut self) -> ClientResult<()> {
-        let response = self
-            .http
-            .post(&self.token_url)
-            .form(&[
-                ("client_id", self.client_id.as_str()),
-                ("client_secret", self.client_secret.as_str()),
-                ("refresh_token", self.refresh_token.as_str()),
-                ("grant_type", "refresh_token"),
-            ])
-            .send()
-            .await?
-            .error_for_status()?;
-
-        let payload: Value = response.json().await?;
-        self.access_token = payload
-            .get("access_token")
-            .and_then(Value::as_str)
-            .ok_or("Google token response did not contain an access_token")?
-            .to_owned();
-
-        // Google normally returns a new access token only, but retain a new
-        // refresh token if one is included in the response.
-        if let Some(token) = payload.get("refresh_token").and_then(Value::as_str) {
-            self.refresh_token = token.to_owned();
-        }
-        Ok(())
     }
 
     async fn authorize(
@@ -242,9 +206,9 @@ impl YoutubeClient {
             ("code_challenge_method", "S256"),
         ]);
 
-        println!("Opening Google to authorize YouTube playlist access...");
-        if webbrowser::open(authorization_url.as_str()).is_err() {
-            println!("Open this URL in your browser:\n{authorization_url}");
+        println!("Authorize read access to your YouTube playlists at:\n{authorization_url}");
+        if let Err(error) = webbrowser::open(authorization_url.as_str()) {
+            eprintln!("Could not open the browser automatically: {error}");
         }
 
         let (mut socket, _) = timeout(Duration::from_secs(300), listener.accept())
