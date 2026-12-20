@@ -5,9 +5,6 @@ use sha2::{Digest, Sha256};
 use std::{
     env,
     error::Error,
-    fs::OpenOptions,
-    io::Write,
-    path::{Path, PathBuf},
     time::Duration,
 };
 use tokio::{
@@ -19,8 +16,6 @@ use tokio::{
 use super::types::Playlist;
 
 const YOUTUBE_PLAYLISTS_URL: &str = "https://www.googleapis.com/youtube/v3/playlists";
-const GOOGLE_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
-const GOOGLE_AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const YOUTUBE_SCOPE: &str = "https://www.googleapis.com/auth/youtube.readonly";
 
 type ClientResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
@@ -238,14 +233,5 @@ impl YoutubeClient {
             .await?
             .error_for_status()?;
         Ok(response.json().await?)
-    }
-
-    fn save_refresh_token(env_path: &Path, refresh_token: &str) -> ClientResult<()> {
-        let mut file = OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(env_path)?;
-        writeln!(file, "\nGOOGLE_REFRESH_TOKEN={refresh_token}")?;
-        Ok(())
     }
 }
