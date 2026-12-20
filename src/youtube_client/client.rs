@@ -26,8 +26,7 @@ pub struct YoutubeClient {
 }
 
 impl YoutubeClient {
-    /// Loads OAuth credentials and obtains tokens. On the first run this opens
-    /// Google's consent flow; later runs use the saved refresh token.
+    /// Loads OAuth credentials and obtains tokens.
     pub async fn new() -> ClientResult<Self> {
         dotenvy::dotenv().ok();
 
