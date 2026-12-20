@@ -36,11 +36,11 @@ impl YoutubeClient {
     pub async fn new() -> ClientResult<Self> {
         dotenvy::dotenv().ok();
 
-        let client_id = env::var("CLIENT_ID").unwrap();
+        let client_id = env::var("CLIENT_ID")?;
         let client_secret =
-            env::var("CLIENT_SECRET").unwrap();
-        let auth_url = env::var("AUTH_URI").unwrap();
-        let token_url = env::var("TOKEN_URI").unwrap();
+            env::var("CLIENT_SECRET")?;
+        let auth_url = env::var("AUTH_URI")?;
+        let token_url = env::var("TOKEN_URI")?;
         let http = Client::new();
         let tokens =
             Self::authorize(&http, &client_id, &client_secret, &auth_url, &token_url)
