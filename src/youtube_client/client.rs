@@ -49,7 +49,7 @@ impl YoutubeClient {
     }
 
     /// Fetches all playlists belonging to the authenticated YouTube account.
-    pub async fn get_playlists(&self) -> ClientResult<Vec<Playlist>> {
+    pub async fn get_playlists(&self) -> reqwest::Result<Vec<Playlist>> {
         let mut playlists = Vec::new();
         let mut page_token: Option<String> = None;
 
@@ -94,9 +94,9 @@ impl YoutubeClient {
         url: &str,
         method: Method,
         query: Option<&[(&str, &str)]>,
-    ) -> ClientResult<Response> {
+    ) -> reqwest::Result<Response> {
         let response = self.send_api_request(url, method, query).await?;
-        Ok(response.error_for_status()?)
+        response.error_for_status()
     }
 
     async fn send_api_request(
@@ -104,7 +104,7 @@ impl YoutubeClient {
         url: &str,
         method: Method,
         query: Option<&[(&str, &str)]>,
-    ) -> ClientResult<Response> {
+    ) -> reqwest::Result<Response> {
         let mut request = self
             .http
             .request(method, url)
@@ -112,7 +112,7 @@ impl YoutubeClient {
         if let Some(query) = query {
             request = request.query(query);
         }
-        Ok(request.send().await?)
+        request.send().await
     }
 
     async fn authorize(
