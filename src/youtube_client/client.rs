@@ -1,6 +1,7 @@
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{Client, Method, Response};
 use serde_json::Value;
+use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
     env,
@@ -69,11 +70,7 @@ impl YoutubeClient {
             let payload: Value = response.json().await?;
 
             if let Some(items) = payload.get("items").and_then(Value::as_array) {
-                playlists.extend(items.iter().filter_map(|item| {
-                    item.get("id")
-                        .and_then(Value::as_str)
-                        .map(|id| Playlist { id: id.to_owned() })
-                }));
+                playlists.extend(items.iter().filter_map(|item| {Playlist::deserialize(item).ok()}));
             }
 
             page_token = payload
