@@ -14,11 +14,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     println!("Playlists encontradas:");
     for playlist in &playlists {
         println!("{:#?}", playlist);
-    }
 
-    let playlist_items = youtube.get_playlist_items(&playlists[0].id).await?;
-    for playlist_item in playlist_items {
-        println!("{:#?}", playlist_item);
+        let playlist_items = youtube.get_playlist_items(&playlist.id).await;
+        println!("{:#?}", playlist_items);
+        for playlist_item in playlist_items? {
+            println!("{:#?}", playlist_item);
+        }
     }
 
     Ok(())
