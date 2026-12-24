@@ -54,7 +54,6 @@ impl YoutubeClient {
         let query = vec![
             ("part", "id"),
             ("mine", "true"),
-            ("maxResults", "50"),
         ];
         self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query).await
     }
@@ -69,6 +68,8 @@ impl YoutubeClient {
 
         loop {
             let mut query = query.to_vec();
+            query.push(("maxResults", "50"));
+
             if let Some(token) = page_token.as_ref() {
                 query.push(("pageToken", token));
             }
