@@ -1,13 +1,9 @@
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{Client, Method, Response};
-use serde_json::Value;
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::{
-    env,
-    error::Error,
-    time::Duration,
-};
+use std::{env, error::Error, time::Duration};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpListener,
@@ -32,14 +28,12 @@ impl YoutubeClient {
         dotenvy::dotenv().ok();
 
         let client_id = env::var("CLIENT_ID")?;
-        let client_secret =
-            env::var("CLIENT_SECRET")?;
+        let client_secret = env::var("CLIENT_SECRET")?;
         let auth_url = env::var("AUTH_URI")?;
         let token_url = env::var("TOKEN_URI")?;
         let http = Client::new();
         let tokens =
-            Self::authorize(&http, &client_id, &client_secret, &auth_url, &token_url)
-                .await?;
+            Self::authorize(&http, &client_id, &client_secret, &auth_url, &token_url).await?;
         let access_token = tokens
             .get("access_token")
             .and_then(Value::as_str)
@@ -51,11 +45,9 @@ impl YoutubeClient {
 
     /// Fetches all playlists belonging to the authenticated YouTube account.
     pub async fn get_playlists(&self) -> reqwest::Result<Vec<Playlist>> {
-        let query = vec![
-            ("part", "id"),
-            ("mine", "true"),
-        ];
-        self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query).await
+        let query = vec![("part", "id"), ("mine", "true")];
+        self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query)
+            .await
     }
 
     async fn get_with_pagination<T: DeserializeOwned>(
@@ -74,13 +66,11 @@ impl YoutubeClient {
                 query.push(("pageToken", token));
             }
 
-            let response = self
-                .request(url, Method::GET, Some(&query))
-                .await?;
+            let response = self.request(url, Method::GET, Some(&query)).await?;
             let payload: Value = response.json().await?;
 
             if let Some(items) = payload.get("items").and_then(Value::as_array) {
-                results.extend(items.iter().filter_map(|item| {T::deserialize(item).ok()}));
+                results.extend(items.iter().filter_map(|item| T::deserialize(item).ok()));
             }
 
             page_token = payload
@@ -94,7 +84,6 @@ impl YoutubeClient {
 
         Ok(results)
     }
-
 
     /// Sends an authenticated YouTube API request.
     async fn request(

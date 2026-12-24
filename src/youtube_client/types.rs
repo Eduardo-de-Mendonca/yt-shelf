@@ -4,4 +4,3 @@ use serde::Deserialize;
 pub struct Playlist {
     pub id: String,
 }
-
