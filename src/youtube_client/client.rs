@@ -10,9 +10,10 @@ use tokio::{
     time::timeout,
 };
 
-use super::types::Playlist;
+use super::types::{Playlist, PlaylistItem};
 
 const YOUTUBE_PLAYLISTS_URL: &str = "https://www.googleapis.com/youtube/v3/playlists";
+const YOUTUBE_PLAYLIST_ITEMS_URL: &str = "https://www.googleapis.com/youtube/v3/playlistItems";
 const YOUTUBE_SCOPE: &str = "https://www.googleapis.com/auth/youtube.readonly";
 
 type ClientResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
@@ -47,6 +48,15 @@ impl YoutubeClient {
     pub async fn get_playlists(&self) -> reqwest::Result<Vec<Playlist>> {
         let query = vec![("part", "id"), ("mine", "true")];
         self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query)
+            .await
+    }
+
+    pub async fn get_playlist_items(
+        &self,
+        playlist_id: &str,
+    ) -> reqwest::Result<Vec<PlaylistItem>> {
+        let query = vec![("part", "snippet"), ("playlistId", playlist_id)];
+        self.get_with_pagination::<PlaylistItem>(YOUTUBE_PLAYLIST_ITEMS_URL, &query)
             .await
     }
 
