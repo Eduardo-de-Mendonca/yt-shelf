@@ -1,6 +1,7 @@
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{Client, Method, Response};
 use serde_json::Value;
+use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
@@ -84,6 +85,42 @@ impl YoutubeClient {
 
         Ok(playlists)
     }
+
+    async fn get_with_pagination<T: DeserializeOwned>(
+        &self,
+        url: &str,
+        query: &[(&str, &str)],
+    ) -> reqwest::Result<Vec<T>> {
+        let mut results = Vec::new();
+        let mut page_token: Option<String> = None;
+
+        loop {
+            let mut query = query.to_vec();
+            if let Some(token) = page_token.as_ref() {
+                query.push(("pageToken", token));
+            }
+
+            let response = self
+                .request(url, Method::GET, Some(&query))
+                .await?;
+            let payload: Value = response.json().await?;
+
+            if let Some(items) = payload.get("items").and_then(Value::as_array) {
+                results.extend(items.iter().filter_map(|item| {T::deserialize(item).ok()}));
+            }
+
+            page_token = payload
+                .get("nextPageToken")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            if page_token.is_none() {
+                break;
+            }
+        }
+
+        Ok(results)
+    }
+
 
     /// Sends an authenticated YouTube API request.
     async fn request(
