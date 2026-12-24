@@ -2,7 +2,6 @@ use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{Client, Method, Response};
 use serde_json::Value;
 use serde::de::DeserializeOwned;
-use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{
     env,
@@ -52,38 +51,12 @@ impl YoutubeClient {
 
     /// Fetches all playlists belonging to the authenticated YouTube account.
     pub async fn get_playlists(&self) -> reqwest::Result<Vec<Playlist>> {
-        let mut playlists = Vec::new();
-        let mut page_token: Option<String> = None;
-
-        loop {
-            let mut query = vec![
-                ("part", "id"),
-                ("mine", "true"),
-                ("maxResults", "50"),
-            ];
-            if let Some(token) = page_token.as_ref() {
-                query.push(("pageToken", token));
-            }
-
-            let response = self
-                .request(YOUTUBE_PLAYLISTS_URL, Method::GET, Some(&query))
-                .await?;
-            let payload: Value = response.json().await?;
-
-            if let Some(items) = payload.get("items").and_then(Value::as_array) {
-                playlists.extend(items.iter().filter_map(|item| {Playlist::deserialize(item).ok()}));
-            }
-
-            page_token = payload
-                .get("nextPageToken")
-                .and_then(Value::as_str)
-                .map(str::to_owned);
-            if page_token.is_none() {
-                break;
-            }
-        }
-
-        Ok(playlists)
+        let query = vec![
+            ("part", "id"),
+            ("mine", "true"),
+            ("maxResults", "50"),
+        ];
+        self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query).await
     }
 
     async fn get_with_pagination<T: DeserializeOwned>(
