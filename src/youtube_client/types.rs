@@ -6,11 +6,13 @@ pub struct Playlist {
 }
 
 #[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct ContentDetails {
-    pub videoId: String,
+    pub video_id: String,
 }
 
 #[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct PlaylistItem {
-    pub contentDetails: ContentDetails,
+    pub content_details: ContentDetails,
 }
