@@ -3,7 +3,7 @@ use std::sync::Arc;
 use tokio::task::JoinSet;
 
 use crate::youtube_client::YoutubeClient;
-use crate::youtube_client::{Playlist, PlaylistItem};
+use crate::youtube_client::{Playlist, PlaylistItem, Video};
 
 pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let youtube = Arc::new(YoutubeClient::new().await?);
@@ -40,9 +40,27 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
         videos_by_id.insert(video.id.clone(), video);
     }
 
-    println!("Output final");
     println!("{:#?}", playlists);
     println!("{:#?}", videos_by_id);
+
+    let mut result: Vec<(Playlist, Vec<Video>)> = Vec::new();
+    for playlist in playlists {
+        let mut videos: Vec<Video> = Vec::new();
+        let items = items_by_playlist_id
+            .get(&playlist.id)
+            .ok_or_else(|| format!("unable to find items for playlist id {0}", playlist.id))?;
+        for item in items {
+            let id = &item.content_details.video_id;
+            let video = videos_by_id
+                .remove(id)
+                .ok_or_else(|| format!("unable to find video with id {id}"))?;
+            videos.push(video);
+        }
+        result.push((playlist, videos));
+    }
+
+    println!("Output final");
+    println!("{:#?}", result);
 
     Ok(())
 }
