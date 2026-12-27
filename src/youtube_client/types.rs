@@ -30,6 +30,7 @@ pub struct VideoContentDetails {
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Video {
+    pub id: String,
     pub snippet: VideoSnippet,
     pub content_details: VideoContentDetails,
 }

@@ -15,18 +15,18 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
     }
 
     let mut set = JoinSet::new();
-    for playlist in playlists {
-        set.spawn(fetch_items(Arc::clone(&youtube), playlist.id));
+    for playlist in &playlists {
+        set.spawn(fetch_items(Arc::clone(&youtube), playlist.id.clone()));
     }
 
-    let mut results = HashMap::new();
+    let mut items_by_playlist_id = HashMap::new();
     while let Some(res) = set.join_next().await {
         let result = res??;
-        results.insert(result.0, result.1);
+        items_by_playlist_id.insert(result.0, result.1);
     }
 
     let mut video_ids: Vec<String> = Vec::new();
-    for (playlist_id, playlist_items) in &results {
+    for (playlist_id, playlist_items) in &items_by_playlist_id {
         println!("{:#?}", playlist_id);
         println!("{:#?}", playlist_items);
         for item in playlist_items {
@@ -35,6 +35,14 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
     }
     let videos = youtube.get_videos(&video_ids).await?;
     println!("{:#?}", videos);
+    let mut videos_by_id = HashMap::new();
+    for video in videos {
+        videos_by_id.insert(video.id.clone(), video);
+    }
+
+    println!("Output final");
+    println!("{:#?}", playlists);
+    println!("{:#?}", videos_by_id);
 
     Ok(())
 }
