@@ -1,5 +1,6 @@
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use reqwest::{Client, Method, Response};
+use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -10,7 +11,7 @@ use tokio::{
     time::timeout,
 };
 
-use super::types::{Playlist, PlaylistItem};
+use super::types::{Playlist, PlaylistItem, Video};
 
 const YOUTUBE_PLAYLISTS_URL: &str = "https://www.googleapis.com/youtube/v3/playlists";
 const YOUTUBE_PLAYLIST_ITEMS_URL: &str = "https://www.googleapis.com/youtube/v3/playlistItems";
@@ -60,27 +61,33 @@ impl YoutubeClient {
             .await
     }
 
-    pub async fn get_videos(
-        &self,
-        video_ids: &Vec<String>
-    ) -> reqwest::Result<Vec<Video>> {
+    pub async fn get_videos(&self, video_ids: &[String]) -> reqwest::Result<Vec<Video>> {
         let query = vec![("part", "snippet,contentDetails")];
-        let mut ids = video_ids.clone();
+        let mut ids = video_ids.to_vec();
         ids.sort_unstable();
         ids.dedup();
 
-        let results = Vec::new();
+        let mut results = Vec::new();
         for chunk in ids.chunks(50) {
             let mut query = query.clone();
-            query.push(("id", chunk.join(",")));
-            let response = self.request(url, Method::GET, Some(&query)).await?;
+
+            let ids_string = chunk.join(",");
+            query.push(("id", &ids_string));
+
+            let response = self
+                .request(YOUTUBE_VIDEOS_URL, Method::GET, Some(&query))
+                .await?;
             let payload: Value = response.json().await?;
             if let Some(items) = payload.get("items").and_then(Value::as_array) {
-                results.extend(items.iter().filter_map(|item| Video::deserialize(item).ok()));
+                results.extend(
+                    items
+                        .iter()
+                        .filter_map(|item| Video::deserialize(item).ok()),
+                );
             }
         }
 
-        return results;
+        Ok(results)
     }
 
     async fn get_with_pagination<T: DeserializeOwned>(
