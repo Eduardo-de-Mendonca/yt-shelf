@@ -28,10 +28,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         results.insert(result.0, result.1);
     }
 
+    let mut video_ids: Vec<String> = Vec::new();
     for (playlist_id, playlist_items) in &results {
         println!("{:#?}", playlist_id);
         println!("{:#?}", playlist_items);
+        for item in &playlist_items {
+            video_ids.push(item.content_details.video_id.clone());
+        }
     }
+    let videos = client.get_videos(&video_ids).await?;
+    println!("{:#?}", videos);
+
     Ok(())
 }
 

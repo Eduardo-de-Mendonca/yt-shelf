@@ -76,7 +76,7 @@ impl YoutubeClient {
             let response = self.request(url, Method::GET, Some(&query)).await?;
             let payload: Value = response.json().await?;
             if let Some(items) = payload.get("items").and_then(Value::as_array) {
-                results.extend(items.iter().filter_map(|item| Video::deserialize(item)ok()));
+                results.extend(items.iter().filter_map(|item| Video::deserialize(item).ok()));
             }
         }
 
