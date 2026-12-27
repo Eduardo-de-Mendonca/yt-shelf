@@ -7,12 +7,29 @@ pub struct Playlist {
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
-pub struct ContentDetails {
+pub struct ItemContentDetails {
     pub video_id: String,
 }
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaylistItem {
-    pub content_details: ContentDetails,
+    pub content_details: ItemContentDetails,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct VideoSnippet {
+    pub title: String,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct VideoContentDetails {
+    pub duration: String,
+}
+
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Video {
+    pub snippet: VideoSnippet,
+    pub content_details: VideoContentDetails,
 }

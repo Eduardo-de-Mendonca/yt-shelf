@@ -14,6 +14,7 @@ use super::types::{Playlist, PlaylistItem};
 
 const YOUTUBE_PLAYLISTS_URL: &str = "https://www.googleapis.com/youtube/v3/playlists";
 const YOUTUBE_PLAYLIST_ITEMS_URL: &str = "https://www.googleapis.com/youtube/v3/playlistItems";
+const YOUTUBE_VIDEOS_URL: &str = "https://youtube.googleapis.com/youtube/v3/videos";
 const YOUTUBE_SCOPE: &str = "https://www.googleapis.com/auth/youtube.readonly";
 
 type ClientResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
@@ -44,7 +45,6 @@ impl YoutubeClient {
         Ok(Self { http, access_token })
     }
 
-    /// Fetches all playlists belonging to the authenticated YouTube account.
     pub async fn get_playlists(&self) -> reqwest::Result<Vec<Playlist>> {
         let query = vec![("part", "id"), ("mine", "true")];
         self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query)
@@ -58,6 +58,29 @@ impl YoutubeClient {
         let query = vec![("part", "contentDetails"), ("playlistId", playlist_id)];
         self.get_with_pagination::<PlaylistItem>(YOUTUBE_PLAYLIST_ITEMS_URL, &query)
             .await
+    }
+
+    pub async fn get_videos(
+        &self,
+        video_ids: &Vec<String>
+    ) -> reqwest::Result<Vec<Video>> {
+        let query = vec![("part", "snippet,contentDetails")];
+        let mut ids = video_ids.clone();
+        ids.sort_unstable();
+        ids.dedup();
+
+        let results = Vec::new();
+        for chunk in ids.chunks(50) {
+            let mut query = query.clone();
+            query.push(("id", chunk.join(",")));
+            let response = self.request(url, Method::GET, Some(&query)).await?;
+            let payload: Value = response.json().await?;
+            if let Some(items) = payload.get("items").and_then(Value::as_array) {
+                results.extend(items.iter().filter_map(|item| Video::deserialize(item)ok()));
+            }
+        }
+
+        return results;
     }
 
     async fn get_with_pagination<T: DeserializeOwned>(
