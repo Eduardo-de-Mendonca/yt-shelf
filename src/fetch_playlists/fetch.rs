@@ -52,9 +52,9 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
         for item in items {
             let id = &item.content_details.video_id;
             let video = videos_by_id
-                .remove(id)
+                .get(id)
                 .ok_or_else(|| format!("unable to find video with id {id}"))?;
-            videos.push(video);
+            videos.push(video.clone());
         }
         result.push((playlist, videos));
     }
