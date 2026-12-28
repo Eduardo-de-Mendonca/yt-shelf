@@ -5,6 +5,8 @@ use tokio::task::JoinSet;
 use crate::youtube_client::YoutubeClient;
 use crate::youtube_client::{Playlist, PlaylistItem, Video};
 
+use super::types::{FetchedPlaylist, PlaylistEntry};
+
 pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let youtube = Arc::new(YoutubeClient::new().await?);
 
@@ -43,20 +45,26 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
     println!("{:#?}", playlists);
     println!("{:#?}", videos_by_id);
 
-    let mut result: Vec<(Playlist, Vec<Video>)> = Vec::new();
+    let mut result: Vec<FetchedPlaylist> = Vec::new();
     for playlist in playlists {
-        let mut videos: Vec<Video> = Vec::new();
+        let mut videos: Vec<PlaylistEntry> = Vec::new();
         let items = items_by_playlist_id
             .get(&playlist.id)
             .ok_or_else(|| format!("unable to find items for playlist id {0}", playlist.id))?;
         for item in items {
             let id = &item.content_details.video_id;
-            let video = videos_by_id
-                .get(id)
-                .ok_or_else(|| format!("unable to find video with id {id}"))?;
-            videos.push(video.clone());
+            let playlist_entry = match videos_by_id.get(id) {
+                Some(video) => PlaylistEntry::Found(video.clone()),
+                None => PlaylistEntry::NotFound {
+                    video_id: id.clone(),
+                },
+            };
+            videos.push(playlist_entry);
         }
-        result.push((playlist, videos));
+        result.push(FetchedPlaylist {
+            playlist,
+            entries: videos,
+        });
     }
 
     println!("Output final");
