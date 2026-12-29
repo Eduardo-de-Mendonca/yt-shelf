@@ -1,8 +1,14 @@
 use serde::Deserialize;
 
 #[derive(Clone, Deserialize, Debug)]
+pub struct PlaylistSnippet {
+    pub title: String,
+}
+
+#[derive(Clone, Deserialize, Debug)]
 pub struct Playlist {
     pub id: String,
+    pub snippet: PlaylistSnippet,
 }
 
 #[derive(Clone, Deserialize, Debug)]

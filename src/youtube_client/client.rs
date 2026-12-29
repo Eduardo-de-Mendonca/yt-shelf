@@ -47,7 +47,7 @@ impl YoutubeClient {
     }
 
     pub async fn get_playlists(&self) -> reqwest::Result<Vec<Playlist>> {
-        let query = vec![("part", "id"), ("mine", "true")];
+        let query = vec![("part", "id,snippet"), ("mine", "true")];
         self.get_with_pagination::<Playlist>(YOUTUBE_PLAYLISTS_URL, &query)
             .await
     }
