@@ -3,17 +3,17 @@ use std::sync::Arc;
 use tokio::task::JoinSet;
 
 use crate::youtube_client::YoutubeClient;
-use crate::youtube_client::{Playlist, PlaylistItem, Video};
+use crate::youtube_client::{Playlist, PlaylistItem};
 
 use super::types::{FetchedPlaylist, PlaylistEntry};
 
-pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+pub async fn fetch_playlists()
+-> Result<Vec<FetchedPlaylist>, Box<dyn std::error::Error + Send + Sync>> {
     let youtube = Arc::new(YoutubeClient::new().await?);
 
     let playlists: Vec<Playlist> = youtube.get_playlists().await?;
     if playlists.is_empty() {
-        println!("Nenhuma playlist encontrada.");
-        return Ok(());
+        return Ok(Vec::new());
     }
 
     let mut set = JoinSet::new();
@@ -29,21 +29,15 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
 
     let mut video_ids: Vec<String> = Vec::new();
     for (playlist_id, playlist_items) in &items_by_playlist_id {
-        println!("{:#?}", playlist_id);
-        println!("{:#?}", playlist_items);
         for item in playlist_items {
             video_ids.push(item.content_details.video_id.clone());
         }
     }
     let videos = youtube.get_videos(&video_ids).await?;
-    println!("{:#?}", videos);
     let mut videos_by_id = HashMap::new();
     for video in videos {
         videos_by_id.insert(video.id.clone(), video);
     }
-
-    println!("{:#?}", playlists);
-    println!("{:#?}", videos_by_id);
 
     let mut result: Vec<FetchedPlaylist> = Vec::new();
     for playlist in playlists {
@@ -67,10 +61,7 @@ pub async fn fetch_playlists() -> Result<(), Box<dyn std::error::Error + Send + 
         });
     }
 
-    println!("Output final");
-    println!("{:#?}", result);
-
-    Ok(())
+    Ok(result)
 }
 
 async fn fetch_items(

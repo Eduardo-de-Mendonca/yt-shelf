@@ -5,5 +5,6 @@ use fetch_playlists::fetch_playlists;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    fetch_playlists().await
+    println!("{:#?}", fetch_playlists().await?);
+    Ok(())
 }
