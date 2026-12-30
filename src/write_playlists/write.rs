@@ -6,9 +6,10 @@ use super::types::{Playlist, PlaylistEntry, Video};
 use crate::fetch_playlists;
 
 pub fn write_playlists(
+    folder_path: &str,
     playlists: &[fetch_playlists::FetchedPlaylist],
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let base = Path::new("playlist_backup");
+    let base = Path::new(folder_path);
     fs::create_dir_all(base)?;
 
     for playlist in playlists {
