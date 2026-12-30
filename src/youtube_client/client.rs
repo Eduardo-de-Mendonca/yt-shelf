@@ -4,6 +4,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::path::Path;
 use std::{env, error::Error, time::Duration};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -27,8 +28,8 @@ pub struct YoutubeClient {
 
 impl YoutubeClient {
     /// Loads OAuth credentials and obtains tokens.
-    pub async fn new() -> ClientResult<Self> {
-        dotenvy::dotenv().ok();
+    pub async fn new(env_path: &Path) -> ClientResult<Self> {
+        dotenvy::from_path(env_path).ok();
 
         let client_id = env::var("CLIENT_ID")?;
         let client_secret = env::var("CLIENT_SECRET")?;

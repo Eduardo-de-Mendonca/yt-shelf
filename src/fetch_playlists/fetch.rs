@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::path::Path;
 use std::sync::Arc;
 use tokio::task::JoinSet;
 
@@ -7,9 +8,10 @@ use crate::youtube_client::{Playlist, PlaylistItem};
 
 use super::types::{FetchedPlaylist, PlaylistEntry};
 
-pub async fn fetch_playlists()
--> Result<Vec<FetchedPlaylist>, Box<dyn std::error::Error + Send + Sync>> {
-    let youtube = Arc::new(YoutubeClient::new().await?);
+pub async fn fetch_playlists(
+    env_path: &Path,
+) -> Result<Vec<FetchedPlaylist>, Box<dyn std::error::Error + Send + Sync>> {
+    let youtube = Arc::new(YoutubeClient::new(env_path).await?);
 
     let playlists: Vec<Playlist> = youtube.get_playlists().await?;
     if playlists.is_empty() {
