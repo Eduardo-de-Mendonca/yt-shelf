@@ -3,6 +3,7 @@ use serde::Serialize;
 #[derive(Debug, Clone, Serialize)]
 pub struct Video {
     pub title: String,
+    pub channel: String,
     pub duration: String,
     pub link: String,
     pub id: String,

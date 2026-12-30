@@ -23,6 +23,7 @@ pub fn write_playlists(
             let writee_video = match video {
                 fetch_playlists::PlaylistEntry::Found(video) => PlaylistEntry::Found(Video {
                     title: video.snippet.title.clone(),
+                    channel: video.snippet.channel_title.clone(),
                     duration: video.content_details.duration.clone(),
                     link: video_link(&video.id),
                     id: video.id.clone(),

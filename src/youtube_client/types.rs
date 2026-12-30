@@ -24,8 +24,10 @@ pub struct PlaylistItem {
 }
 
 #[derive(Clone, Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct VideoSnippet {
     pub title: String,
+    pub channel_title: String,
 }
 
 #[derive(Clone, Deserialize, Debug)]
