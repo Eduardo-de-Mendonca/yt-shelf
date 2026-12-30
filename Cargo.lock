@@ -1053,23 +1053,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rust_test"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "clap",
- "dotenvy",
- "reqwest",
- "sanitize-filename",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "toml",
- "uuid",
-]
-
-[[package]]
 name = "rustc-hash"
 version = "2.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1963,6 +1946,23 @@ dependencies = [
  "quote",
  "syn 3.0.10",
  "synstructure",
+]
+
+[[package]]
+name = "yt-shelf"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "clap",
+ "dotenvy",
+ "reqwest",
+ "sanitize-filename",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "toml",
+ "uuid",
 ]
 
 [[package]]
