@@ -15,11 +15,11 @@ O programa escreve os arquivos em uma pasta `yt_shelf_output` no diretório de t
 
 - `--output-folder`
     
-    Caminho relativo até a pasta onde serão escritos os arquivos. `yt_shelf_output` por padrão.
+    Caminho relativo do diretório de trabalho até a pasta onde serão escritos os arquivos. `yt_shelf_output` por padrão.
 
 - `--env-path`
 
-    Caminho relativo até o arquivo com as variáveis de ambiente. `.env` por padrão.
+    Caminho relativo do diretório de trabalho até o arquivo com as variáveis de ambiente. `.env` por padrão.
 
 ## Dicas
 
