@@ -6,11 +6,10 @@ use super::types::{Playlist, PlaylistEntry, Video};
 use crate::fetch_playlists;
 
 pub fn write_playlists(
-    folder_path: &str,
+    folder_path: &Path,
     playlists: &[fetch_playlists::FetchedPlaylist],
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let base = Path::new(folder_path);
-    fs::create_dir_all(base)?;
+    fs::create_dir_all(folder_path)?;
 
     for playlist in playlists {
         let mut writee = Playlist {
@@ -36,7 +35,7 @@ pub fn write_playlists(
             writee.videos.push(writee_video);
         }
         fs::write(
-            file_path(base, &writee.title),
+            file_path(folder_path, &writee.title),
             toml::to_string_pretty(&writee)?,
         )?;
     }
