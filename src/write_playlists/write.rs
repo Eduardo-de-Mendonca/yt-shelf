@@ -14,7 +14,7 @@ pub fn write_playlists(
     for playlist in playlists {
         let mut writee = Playlist {
             title: playlist.playlist.snippet.title.clone(),
-            link: "my_link".to_string(),
+            link: playlist_link(&playlist.playlist.id),
             id: playlist.playlist.id.clone(),
             videos: Vec::new(),
         };
@@ -24,7 +24,7 @@ pub fn write_playlists(
                 fetch_playlists::PlaylistEntry::Found(video) => PlaylistEntry::Found(Video {
                     title: video.snippet.title.clone(),
                     duration: video.content_details.duration.clone(),
-                    link: "my_link".to_string(),
+                    link: video_link(&video.id),
                     id: video.id.clone(),
                 }),
                 fetch_playlists::PlaylistEntry::NotFound { video_id } => PlaylistEntry::NotFound {
@@ -52,4 +52,12 @@ fn file_path(base: &Path, title: &str) -> PathBuf {
         },
     );
     base.join(file_name)
+}
+
+fn video_link(video_id: &str) -> String {
+    format!("https://www.youtube.com/watch?v={video_id}")
+}
+
+fn playlist_link(playlist_id: &str) -> String {
+    format!("https://www.youtube.com/playlist?list={playlist_id}")
 }
