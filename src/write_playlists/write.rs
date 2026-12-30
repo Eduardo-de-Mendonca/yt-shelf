@@ -1,18 +1,55 @@
-use super::types::{Playlist, Video};
-use crate::fetch_playlists::FetchedPlaylist;
+use sanitize_filename::{Options, sanitize_with_options};
+use std::fs;
+use std::path::{Path, PathBuf};
 
-pub fn write_playlists(playlists: &[FetchedPlaylist]) -> Result<(), Box<dyn std::error::Error>> {
-    Ok(std::fs::write(
-        "test",
-        toml::to_string_pretty(&Playlist {
-            link: String::from("a"),
-            id: String::from("a"),
-            videos: vec![Video {
-                title: String::from("a"),
-                duration: String::from("a"),
-                link: String::from("a"),
-                id: String::from("a"),
-            }],
-        })?,
-    )?)
+use super::types::{Playlist, PlaylistEntry, Video};
+use crate::fetch_playlists;
+
+pub fn write_playlists(
+    playlists: &[fetch_playlists::FetchedPlaylist],
+) -> Result<(), Box<dyn std::error::Error>> {
+    let base = Path::new("playlist_backup");
+    fs::create_dir_all(base)?;
+
+    for playlist in playlists {
+        let mut writee = Playlist {
+            title: playlist.playlist.snippet.title.clone(),
+            link: "my_link".to_string(),
+            id: playlist.playlist.id.clone(),
+            videos: Vec::new(),
+        };
+
+        for video in &playlist.entries {
+            let writee_video = match video {
+                fetch_playlists::PlaylistEntry::Found(video) => PlaylistEntry::Found(Video {
+                    title: video.snippet.title.clone(),
+                    duration: video.content_details.duration.clone(),
+                    link: "my_link".to_string(),
+                    id: video.id.clone(),
+                }),
+                fetch_playlists::PlaylistEntry::NotFound { video_id } => PlaylistEntry::NotFound {
+                    id: video_id.clone(),
+                },
+            };
+
+            writee.videos.push(writee_video);
+        }
+        fs::write(
+            file_path(base, &writee.title),
+            toml::to_string_pretty(&writee)?,
+        )?;
+    }
+    Ok(())
+}
+
+fn file_path(base: &Path, title: &str) -> PathBuf {
+    let file_name = sanitize_with_options(
+        title,
+        Options {
+            windows: true,
+            truncate: true,
+            replacement: "_",
+        },
+    );
+    base.join(file_name)
 }

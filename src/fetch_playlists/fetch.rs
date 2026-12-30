@@ -28,7 +28,7 @@ pub async fn fetch_playlists()
     }
 
     let mut video_ids: Vec<String> = Vec::new();
-    for (playlist_id, playlist_items) in &items_by_playlist_id {
+    for playlist_items in items_by_playlist_id.values() {
         for item in playlist_items {
             video_ids.push(item.content_details.video_id.clone());
         }
