@@ -2,16 +2,29 @@
 
 CLI que busca suas playlists no YouTube e escreve cada uma em um arquivo `.toml`, com nome, duração e link de cada vídeo, entre outras informações. Bom para fazer backup e lembrar quais são as suas músicas favoritas, mesmo caso uma seja retirada do YouTube.
 
-# Como usar
+# Instalação
+
+Clone o repositório e compile com `cargo build --release`. Ou então, no Windows, descompacte o zip disponível na aba Releases do GitHub. Adicione o binário compilado ao PATH.
+
+Naturalmente, também é possível executar com `cargo run` e fazer alterações no código-fonte livremente.
+
+# Credenciais necessárias
 
 - Crie um projeto no Google Cloud
 - Crie um client OAuth com as permissões de leitura do YouTube
-- Preencha as variáveis descritas no arquivo `.env.example` e renomeie para `.env`
-- Execute `cargo run`
+- Preencha as variáveis descritas no arquivo `.env.example`
 
-O programa escreve os arquivos em uma pasta `yt_shelf_output` no diretório de trabalho.
+# Como usar
 
-## Parâmetros
+## Sem parâmetros
+
+Renomeie `.env.example` para `.env` e execute `yt-shelf` na mesma pasta.
+
+## Com parâmetros
+
+```
+yt-shelf --output-folder my_output_path --env-path my_env_path
+```
 
 - `--output-folder`
     
@@ -21,7 +34,7 @@ O programa escreve os arquivos em uma pasta `yt_shelf_output` no diretório de t
 
     Caminho relativo do diretório de trabalho até o arquivo com as variáveis de ambiente. `.env` por padrão.
 
-## Dicas
+# Dicas
 
 Use Git para versionar o seu backup de playlists. Assim, você pode escrever cada backup na mesma pasta, sobrescrevendo o anterior, e tem acesso às versões antigas caso um vídeo seja removido do YouTube.
 
