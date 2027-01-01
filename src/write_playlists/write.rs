@@ -3,11 +3,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::types::{PlaylistReport, PlaylistReportEntry, VideoReport};
-use crate::fetch_playlists;
+use crate::fetch_playlists::{FetchedPlaylist, PlaylistEntry};
 
 pub fn write_playlists(
     folder_path: &Path,
-    playlists: &[fetch_playlists::FetchedPlaylist],
+    playlists: &[FetchedPlaylist],
 ) -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(folder_path)?;
 
@@ -21,14 +21,14 @@ pub fn write_playlists(
 
         for video in &playlist.entries {
             let writee_video = match video {
-                fetch_playlists::PlaylistEntry::Found(video) => PlaylistReportEntry::Found(VideoReport {
+                PlaylistEntry::Found(video) => PlaylistReportEntry::Found(VideoReport {
                     title: video.snippet.title.clone(),
                     channel: video.snippet.channel_title.clone(),
                     duration: video.content_details.duration.clone(),
                     link: video_link(&video.id),
                     id: video.id.clone(),
                 }),
-                fetch_playlists::PlaylistEntry::NotFound { video_id } => PlaylistReportEntry::NotFound {
+                PlaylistEntry::NotFound { video_id } => PlaylistReportEntry::NotFound {
                     id: video_id.clone(),
                 },
             };
