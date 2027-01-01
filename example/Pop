@@ -1,0 +1,87 @@
+title = "Pop"
+link = "https://www.youtube.com/playlist?list=PLvC4mQgmpSe-ouW4qPqkC99mzaYgE0MDX"
+id = "PLvC4mQgmpSe-ouW4qPqkC99mzaYgE0MDX"
+
+[[videos]]
+title = "Ai, Ai, Ai..."
+channel = "Vanessa da Mata - Topic"
+duration = "PT4M13S"
+link = "https://www.youtube.com/watch?v=v2Kco_gLBkA"
+id = "v2Kco_gLBkA"
+
+[[videos]]
+title = "Amiga da Minha Mulher"
+channel = "Seu Jorge - Topic"
+duration = "PT4M9S"
+link = "https://www.youtube.com/watch?v=prNwKbJNL2g"
+id = "prNwKbJNL2g"
+
+[[videos]]
+title = "Levitating"
+channel = "Dua Lipa - Topic"
+duration = "PT3M24S"
+link = "https://www.youtube.com/watch?v=OsfAnsMY21M"
+id = "OsfAnsMY21M"
+
+[[videos]]
+title = "Daft Punk - Get Lucky (Official Audio) ft. Pharrell Williams, Nile Rodgers"
+channel = "DaftPunkVEVO"
+duration = "PT4M9S"
+link = "https://www.youtube.com/watch?v=5NV6Rdv1a3I"
+id = "5NV6Rdv1a3I"
+
+[[videos]]
+title = "País do Futebol"
+channel = "MC Guimé - Topic"
+duration = "PT2M30S"
+link = "https://www.youtube.com/watch?v=osTE6gfuBtI"
+id = "osTE6gfuBtI"
+
+[[videos]]
+title = "Scream & Shout"
+channel = "will.i.am - Topic"
+duration = "PT4M44S"
+link = "https://www.youtube.com/watch?v=ED-XKgdt6-4"
+id = "ED-XKgdt6-4"
+
+[[videos]]
+title = "Toxic"
+channel = "Britney Spears - Topic"
+duration = "PT3M19S"
+link = "https://www.youtube.com/watch?v=tVdr_JWmnsA"
+id = "tVdr_JWmnsA"
+
+[[videos]]
+title = "Eu Só Quero um Xodó"
+channel = "Dominguinhos - Topic"
+duration = "PT3M12S"
+link = "https://www.youtube.com/watch?v=VbSgey1Y6BI"
+id = "VbSgey1Y6BI"
+
+[[videos]]
+title = "Wave"
+channel = "Antonio Carlos Jobim - Topic"
+duration = "PT2M57S"
+link = "https://www.youtube.com/watch?v=JGqzKmp_5Bg"
+id = "JGqzKmp_5Bg"
+
+[[videos]]
+title = "Don't Start Now"
+channel = "Dua Lipa - Topic"
+duration = "PT3M4S"
+link = "https://www.youtube.com/watch?v=htg8v0g_4e4"
+id = "htg8v0g_4e4"
+
+[[videos]]
+title = "Party Rock Anthem"
+channel = "LMFAO - Topic"
+duration = "PT4M23S"
+link = "https://www.youtube.com/watch?v=kmioyMNkgx4"
+id = "kmioyMNkgx4"
+
+[[videos]]
+title = "Cake By The Ocean"
+channel = "DNCE - Topic"
+duration = "PT3M40S"
+link = "https://www.youtube.com/watch?v=M4T_k33CI1M"
+id = "M4T_k33CI1M"
